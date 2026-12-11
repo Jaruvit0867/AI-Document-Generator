@@ -6,6 +6,7 @@ from typing import Dict, Any
 from sqlalchemy.orm import Session
 from openai import OpenAI
 from config import get_settings
+from utils.chat_options import chat_options
 from models.document import Document
 from services.embedding_service import search_similar_chunks, create_embeddings_for_project
 from services.project_service import update_project
@@ -87,8 +88,7 @@ def extract_project_information(db: Session, project_id: int, user_id: int) -> D
                 {"role": "user", "content": get_extraction_prompt(context)}
             ],
             response_format={"type": "json_object"},
-            temperature=0.3,  # Lower temperature for more consistent extraction
-            max_tokens=4000
+            **chat_options(settings.openai_model, temperature=0.3, token_limit=4000),
         )
         
         # Parse the JSON response

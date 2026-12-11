@@ -5,6 +5,7 @@ from models.document import Document
 from services.embedding_service import search_similar_chunks
 from openai import OpenAI
 from config import get_settings
+from utils.chat_options import chat_options
 import logging
 
 logger = logging.getLogger(__name__)
@@ -97,8 +98,7 @@ Please provide a helpful answer based on the context above."""
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=0.7,
-            max_tokens=1000
+            **chat_options(settings.openai_model, temperature=0.7, token_limit=1000),
         )
         
         ai_response = response.choices[0].message.content
