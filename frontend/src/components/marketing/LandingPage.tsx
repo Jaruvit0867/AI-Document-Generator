@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { isAuthenticated } from '@/lib/auth';
 import { BrandLogo } from '@/components/brand/BrandLogo';
-import { MotionCard, Reveal, Stagger, motion } from './Motion';
 import { ProductPreview } from './ProductPreview';
 import { InteractiveGrid } from './InteractiveGrid';
 
@@ -114,7 +113,7 @@ export const LandingPage = () => {
 
         <div className="relative z-20 mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8">
           <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[0.88fr_1.12fr]">
-            <Reveal>
+            <div>
               <div className="w-full max-w-[350px] sm:max-w-3xl">
                 <h1 className="max-w-full text-4xl font-semibold tracking-tight text-ink sm:text-6xl lg:text-7xl" style={{ textShadow: '0 0 40px rgba(37, 99, 235, 0.08)' }}>
                   Turning scattered requirements into{' '}
@@ -150,28 +149,28 @@ export const LandingPage = () => {
                   ))}
                 </div>
               </div>
-            </Reveal>
+            </div>
 
-            <Reveal delay={0.12}>
+            <div>
               <ProductPreview />
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Features */}
       <section id="features" className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8">
-        <Reveal className="max-w-2xl">
+        <div className="max-w-2xl">
           <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Everything a fast team needs after the first requirement dump
           </h2>
           <p className="mt-4 text-base leading-7 text-ink-muted" style={{ textShadow: '0 0 20px rgba(37, 99, 235, 0.05)' }}>
             Vision Draft turns scattered project inputs into outputs your team can actually build from.
           </p>
-        </Reveal>
-        <Stagger className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        </div>
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
           {features.map((feature, index) => (
-            <MotionCard
+            <div
               key={feature.title}
               className="rounded-2xl border border-border bg-surface-raised p-5 shadow-sm shadow-black/[0.03] hover:border-accent/30 hover:shadow-[0_0_20px_-5px_rgba(37,99,235,0.12)]"
             >
@@ -180,9 +179,9 @@ export const LandingPage = () => {
               </div>
               <h3 className="text-base font-semibold text-ink">{feature.title}</h3>
               <p className="mt-2 text-sm leading-6 text-ink-muted">{feature.description}</p>
-            </MotionCard>
+            </div>
           ))}
-        </Stagger>
+        </div>
       </section>
 
       {/* Benefits */}
@@ -193,7 +192,7 @@ export const LandingPage = () => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,rgba(5,150,105,0.03),transparent_60%)]" />
 
         <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
-          <Reveal>
+          <div>
             <div className="flex h-full flex-col justify-center">
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft ring-1 ring-accent/15">
                 <svg className="h-6 w-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -207,12 +206,12 @@ export const LandingPage = () => {
                 Less cleanup, fewer alignment meetings, and a faster path from idea to backlog.
               </p>
             </div>
-          </Reveal>
-          <Stagger className="grid gap-3 sm:grid-cols-2">
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
             {benefits.map((benefit) => (
-              <motion.div
+              <div
                 key={benefit}
-                variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}
+
                 className="group rounded-2xl border border-border bg-surface-raised/80 p-5 shadow-sm shadow-black/[0.03] backdrop-blur-sm transition-all hover:border-accent/20 hover:shadow-[0_0_20px_-5px_rgba(37,99,235,0.08)]"
               >
                 <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-success-soft to-accent-soft text-success ring-1 ring-success/15 transition-colors group-hover:text-accent">
@@ -221,27 +220,27 @@ export const LandingPage = () => {
                   </svg>
                 </div>
                 <p className="text-sm leading-6 text-ink-muted">{benefit}</p>
-              </motion.div>
+              </div>
             ))}
-          </Stagger>
+          </div>
         </div>
       </section>
 
       {/* Workflow */}
       <section id="workflow" className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl" style={{ textShadow: '0 0 30px rgba(37, 99, 235, 0.08)' }}>
             From rough brief to shared plan
           </h2>
           <p className="mt-4 text-base leading-7 text-ink-muted" style={{ textShadow: '0 0 20px rgba(37, 99, 235, 0.05)' }}>
             A guided workflow for teams that need clarity before the sprint clock starts.
           </p>
-        </Reveal>
+        </div>
         <div className="relative mt-12">
           <div className="absolute left-6 top-6 hidden h-[calc(100%-3rem)] w-px bg-gradient-to-b from-accent via-border to-success md:block" />
           <div className="grid gap-5">
             {steps.map((step, index) => (
-              <Reveal key={step.title} delay={index * 0.05}>
+              <div key={step.title}>
                 <div className="relative grid gap-4 rounded-2xl border border-border bg-surface-raised p-5 shadow-sm shadow-black/[0.03] md:grid-cols-[3rem_1fr_auto] md:items-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-sm font-bold text-white shadow-lg shadow-ink/10">
                     {index + 1}
@@ -254,7 +253,7 @@ export const LandingPage = () => {
                     Step {index + 1}
                   </span>
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -263,17 +262,17 @@ export const LandingPage = () => {
       {/* Use Cases */}
       <section id="teams" className="relative z-10 border-y border-border bg-ink text-white">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8">
-          <Reveal className="max-w-2xl">
+          <div className="max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Built for fast teams
             </h2>
             <p className="mt-4 text-base leading-7 text-white/60">
               Useful when requirements are moving quickly and the team needs a presentable plan now.
             </p>
-          </Reveal>
-          <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {useCases.map((useCase) => (
-              <MotionCard
+              <div
                 key={useCase}
                 className="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-sm backdrop-blur"
               >
@@ -281,15 +280,15 @@ export const LandingPage = () => {
                 <p className="mt-2 text-sm leading-6 text-white/60">
                   Turn ambiguous inputs into a shared execution story.
                 </p>
-              </MotionCard>
+              </div>
             ))}
-          </Stagger>
+          </div>
         </div>
       </section>
 
       {/* CTA */}
       <section className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8">
-        <Reveal>
+        <div>
           <div className="overflow-hidden rounded-3xl border border-border bg-[linear-gradient(135deg,var(--accent-soft)_0%,#FFFFFF_52%,var(--success-soft)_100%)] p-8 shadow-xl shadow-accent/[0.06] sm:p-12">
             <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
               <div>
@@ -308,7 +307,7 @@ export const LandingPage = () => {
               </Link>
             </div>
           </div>
-        </Reveal>
+        </div>
       </section>
     </main>
   );
