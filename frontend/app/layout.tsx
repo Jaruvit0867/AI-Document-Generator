@@ -3,7 +3,6 @@ import { Outfit } from "next/font/google";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { RouteTransition } from "@/components/transitions";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -32,10 +31,8 @@ export default function RootLayout({
       lang="en"
       className={`${outfit.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <AuthProvider>
-          <RouteTransition>{children}</RouteTransition>
-        </AuthProvider>
+      <body className="min-h-dvh flex flex-col">
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

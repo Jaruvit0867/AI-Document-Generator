@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, type PointerEvent } from 'react';
-import { useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { BrandLogo } from '@/components/brand/BrandLogo';
-import { motion } from './Motion';
 
 const documentTiles = [
   { label: 'PDF', positionClassName: 'top-7', badgeClassName: 'bg-red-500 text-white shadow-red-500/20', delay: 0 },
@@ -56,11 +55,9 @@ const FloatingDocument = ({
   reduceMotion: boolean;
 }) => (
   <motion.div
-    initial={{ opacity: 0, x: -18, y: 8 }}
-    animate={{ opacity: 1, x: 0, y: isActive && !reduceMotion ? [0, -8, 0] : 0 }}
+    initial={false}
+    animate={{ y: isActive && !reduceMotion ? [0, -8, 0] : 0 }}
     transition={{
-      opacity: { delay, duration: 0.42, ease: 'easeOut' },
-      x: { delay, duration: 0.52, ease: [0.22, 1, 0.36, 1] },
       y:
         isActive && !reduceMotion
           ? {
@@ -141,7 +138,7 @@ const ConnectorLines = ({
           cy={line.end.y}
           r="3.5"
           fill="#2563EB"
-          initial={{ opacity: 0, scale: 0.7 }}
+          initial={false}
           animate={
             isActive && !reduceMotion
               ? {
@@ -219,11 +216,8 @@ export const ProductPreview = () => {
         />
       ))}
 
-      <motion.div
+      <div
         ref={previewRef}
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         className="group/preview relative lg:pl-16"
@@ -272,17 +266,14 @@ export const ProductPreview = () => {
               <p className="text-base font-semibold text-ink">Project Overview</p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                {metrics.map(([label, value], index) => (
-                  <motion.div
+                {metrics.map(([label, value]) => (
+                  <div
                     key={label}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + index * 0.06, duration: 0.45 }}
                     className="rounded-2xl border border-blue-100 bg-white p-3 shadow-sm shadow-blue-900/[0.04]"
                   >
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
                     <p className="mt-2 text-xl font-bold tracking-tight text-ink">{value}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
 
@@ -291,11 +282,8 @@ export const ProductPreview = () => {
                   <p className="text-sm font-semibold text-ink">Processing Pipeline</p>
                   <div className="mt-5 space-y-4">
                     {pipelineSteps.map(([title, subtitle], index) => (
-                      <motion.div
+                      <div
                         key={title}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.18 + index * 0.08, duration: 0.38 }}
                         className="relative flex gap-3"
                       >
                         {index < pipelineSteps.length - 1 && (
@@ -310,7 +298,7 @@ export const ProductPreview = () => {
                           <span className="block text-sm font-semibold text-ink">{title}</span>
                           <span className="block text-xs text-slate-500">{subtitle}</span>
                         </span>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -369,7 +357,7 @@ export const ProductPreview = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 };
