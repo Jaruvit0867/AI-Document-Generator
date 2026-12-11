@@ -15,14 +15,12 @@ interface ChatHistoryProps {
 }
 
 export default function ChatHistory({ messages, isLoading = false }: ChatHistoryProps) {
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    const container = containerRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
   }, [messages, isLoading]);
 
   return (
@@ -60,8 +58,6 @@ export default function ChatHistory({ messages, isLoading = false }: ChatHistory
         </div>
       )}
 
-      {/* Scroll anchor */}
-      <div ref={messagesEndRef} />
     </div>
   );
 }

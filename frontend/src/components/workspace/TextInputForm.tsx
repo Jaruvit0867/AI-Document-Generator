@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui';
 
 interface TextInputFormProps {
-  onSubmit: (text: string) => void;
+  onSubmit: (text: string) => Promise<boolean>;
   isLoading?: boolean;
 }
 
@@ -48,10 +48,10 @@ export const TextInputForm: React.FC<TextInputFormProps> = ({
   const [text, setText] = useState('');
   const [useTemplate, setUseTemplate] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (text.trim()) {
-      onSubmit(text);
+    if (text.trim() && !isLoading && await onSubmit(text)) {
+      handleClear();
     }
   };
 
@@ -68,7 +68,7 @@ export const TextInputForm: React.FC<TextInputFormProps> = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="block text-sm font-medium text-ink-muted">
+        <label htmlFor="requirement-draft" className="block text-sm font-medium text-ink-muted">
           Paste Requirements Text
         </label>
         <div className="flex gap-2">
@@ -88,6 +88,7 @@ export const TextInputForm: React.FC<TextInputFormProps> = ({
               variant="ghost"
               size="sm"
               onClick={handleClear}
+              disabled={isLoading}
             >
               Clear
             </Button>
@@ -96,6 +97,7 @@ export const TextInputForm: React.FC<TextInputFormProps> = ({
       </div>
 
       <textarea
+        id="requirement-draft"
         value={text}
         onChange={(e) => setText(e.target.value)}
         className="h-80 w-full resize-none rounded-xl border border-border bg-surface-raised px-4 py-3 font-mono text-sm leading-6 text-ink shadow-sm shadow-black/[0.03] focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"

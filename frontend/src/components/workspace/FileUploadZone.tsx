@@ -17,7 +17,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
-    setIsDragging(true);
+    setIsDragging(!isLoading);
   };
 
   const handleDragLeave = (e: React.DragEvent) => {
@@ -30,14 +30,14 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
     setIsDragging(false);
 
     const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0) {
+    if (!isLoading && files.length > 0) {
       onFilesSelected(files);
     }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    if (files.length > 0) {
+    if (!isLoading && files.length > 0) {
       onFilesSelected(files);
     }
     // Reset input so same file can be selected again

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Modal, Button } from '@/components/ui';
 import api from '@/lib/api';
+import type { Project } from '@/types/api';
 
 interface CreateProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onProjectCreated: () => void;
+  onProjectCreated: (project: Project) => void;
 }
 
 export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -30,7 +31,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     setIsLoading(true);
 
     try {
-      await api.projects.create({
+      const project = await api.projects.create({
         name: name.trim(),
         description: description.trim() || '',
       });
@@ -38,7 +39,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       // Reset form
       setName('');
       setDescription('');
-      onProjectCreated();
+      onProjectCreated(project);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create project');
@@ -66,13 +67,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} isLoading={isLoading}>
+          <Button type="submit" form="create-project-form" isLoading={isLoading}>
             Create Project
           </Button>
         </>
       }
     >
-      <form onSubmit={handleSubmit}>
+      <form id="create-project-form" onSubmit={handleSubmit}>
         <div className="space-y-4">
           {error && (
             <div className="rounded-lg border border-error/30 bg-error-soft p-3 text-sm text-error">

@@ -33,6 +33,8 @@ export default function ChatView({
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const activeProjectIdRef = useRef(projectId);
 
@@ -69,6 +71,7 @@ export default function ChatView({
     activeProjectIdRef.current = projectId;
     setMessages([]);
     setError(null);
+    setHistoryFailed(false);
     setIsLoading(false);
 
     const loadHistory = async () => {
@@ -89,7 +92,7 @@ export default function ChatView({
       } catch (err) {
         if (isCancelled || activeProjectIdRef.current !== projectId) return;
         console.error('Failed to load chat history:', err);
-        setError('Failed to load chat history');
+        setHistoryFailed(true);
       } finally {
         if (!isCancelled && activeProjectIdRef.current === projectId) {
           setIsInitialLoading(false);
@@ -102,11 +105,11 @@ export default function ChatView({
     return () => {
       isCancelled = true;
     };
-  }, [projectId, hasDocuments, hasEmbeddings, convertToDisplayMessages]);
+  }, [projectId, hasDocuments, hasEmbeddings, convertToDisplayMessages, historyAttempt]);
 
   // Send message handler
   const handleSendMessage = async (message: string) => {
-    if (!message.trim() || isLoading) return;
+    if (!message.trim() || isLoading) return false;
     const targetProjectId = projectId;
 
     // Add user message immediately for better UX
@@ -121,7 +124,7 @@ export default function ChatView({
 
     try {
       const response = await api.chat.sendMessage(targetProjectId, message);
-      if (activeProjectIdRef.current !== targetProjectId) return;
+      if (activeProjectIdRef.current !== targetProjectId) return false;
 
       // Add assistant response
       const assistantMessage: DisplayMessage = {
@@ -130,13 +133,15 @@ export default function ChatView({
         timestamp: response.created_at,
       };
       setMessages((prev) => [...prev, assistantMessage]);
+      return true;
     } catch (err: unknown) {
-      if (activeProjectIdRef.current !== targetProjectId) return;
+      if (activeProjectIdRef.current !== targetProjectId) return false;
       console.error('Failed to send message:', err);
       setError(getErrorMessage(err, 'Failed to send message'));
 
       // Remove the optimistically added user message on error
       setMessages((prev) => prev.slice(0, -1));
+      return false;
     } finally {
       if (activeProjectIdRef.current === targetProjectId) {
         setIsLoading(false);
@@ -169,12 +174,6 @@ export default function ChatView({
     }
   };
 
-  // Retry loading history
-  const handleRetry = () => {
-    setError(null);
-    window.location.reload();
-  };
-
   // Show error states
   if (!hasDocuments) {
     return <ChatError type="no-documents" message="" />;
@@ -195,8 +194,8 @@ export default function ChatView({
     );
   }
 
-  if (error && messages.length === 0) {
-    return <ChatError type="error" message={error} onRetry={handleRetry} />;
+  if (historyFailed) {
+    return <ChatError type="error" message="Failed to load chat history" onRetry={() => setHistoryAttempt((attempt) => attempt + 1)} />;
   }
 
   return (
@@ -220,7 +219,7 @@ export default function ChatView({
               />
             </svg>
             <span className="text-sm font-medium text-ink-muted">
-              {messages.length / 2} {messages.length === 2 ? 'conversation' : 'conversations'}
+              {messages.length} {messages.length === 1 ? 'message' : 'messages'}
             </span>
           </div>
           <Button
@@ -242,9 +241,9 @@ export default function ChatView({
       )}
 
       {/* Error banner */}
-      {error && messages.length > 0 && (
+      {error && (
         <div className="border-t border-error/30 bg-error-soft px-4 py-2">
-          <p className="text-sm text-error">{error}</p>
+          <p role="alert" className="text-sm text-error">{error}</p>
         </div>
       )}
 

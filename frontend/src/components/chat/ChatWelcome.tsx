@@ -15,8 +15,8 @@ export default function ChatWelcome({ onSuggestionClick }: ChatWelcomeProps) {
   ];
 
   return (
-    <div className="flex flex-1 items-center justify-center p-8">
-      <div className="max-w-2xl text-center">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 sm:p-8">
+      <div className="m-auto w-full max-w-2xl text-center">
         {/* Icon */}
         <div className="mb-6 flex justify-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft ring-1 ring-inset ring-accent/20">
