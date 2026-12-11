@@ -4,7 +4,7 @@ import React, { useState, useRef, KeyboardEvent } from 'react';
 import { Button } from '@/components/ui';
 
 interface ChatInputProps {
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string) => Promise<boolean>;
   disabled?: boolean;
   placeholder?: string;
 }
@@ -17,10 +17,10 @@ export default function ChatInput({
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmedMessage = message.trim();
     if (trimmedMessage && !disabled) {
-      onSendMessage(trimmedMessage);
+      if (!await onSendMessage(trimmedMessage)) return;
       setMessage('');
 
       // Reset textarea height
@@ -32,7 +32,7 @@ export default function ChatInput({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // Send on Enter (without Shift)
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }

@@ -14,7 +14,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{
@@ -137,22 +136,6 @@ export default function LoginPage() {
             </svg>
           }
         />
-
-        <div className="flex items-center justify-between">
-          <label className="flex items-center">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-            />
-            <span className="ml-2 text-sm text-slate-700">Remember me</span>
-          </label>
-
-          <AuthLink href="/auth/forgot-password" className="text-sm">
-            Forgot password?
-          </AuthLink>
-        </div>
 
         <AuthButton type="submit" loading={loading}>
           Sign in

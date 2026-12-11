@@ -33,13 +33,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     >
       <Card
         hover
-        onClick={() => onSelect(project)}
         className={`relative overflow-hidden p-4 transition-all ${
           isSelected
             ? 'border-accent bg-accent-soft shadow-lg shadow-black/[0.03] ring-1 ring-accent'
             : 'hover:bg-surface-raised'
         }`}
       >
+        <button
+          type="button"
+          aria-label={project.name}
+          aria-pressed={isSelected}
+          onClick={() => onSelect(project)}
+          className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        />
         {isSelected && (
           <motion.span
             layoutId="selected-project-card-glow"

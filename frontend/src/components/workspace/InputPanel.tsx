@@ -4,7 +4,7 @@ import { TextInputForm } from './TextInputForm';
 import { FileUploadZone } from './FileUploadZone';
 
 interface InputPanelProps {
-  onTextSubmit: (text: string) => void;
+  onTextSubmit: (text: string) => Promise<boolean>;
   onFilesSelected: (files: File[]) => void;
   isLoading?: boolean;
 }
@@ -69,9 +69,10 @@ export const InputPanel: React.FC<InputPanelProps> = ({
 
       {/* Content */}
       <div className="p-5 sm:p-6">
-        {mode === 'text' ? (
+        <div hidden={mode !== 'text'}>
           <TextInputForm onSubmit={onTextSubmit} isLoading={isLoading} />
-        ) : (
+        </div>
+        {mode === 'file' && (
           <FileUploadZone onFilesSelected={onFilesSelected} isLoading={isLoading} />
         )}
       </div>

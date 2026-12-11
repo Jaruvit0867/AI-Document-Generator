@@ -39,8 +39,9 @@ export const ProjectList: React.FC<ProjectListProps> = ({
     loadProjects();
   }, [loadProjects, refreshKey]);
 
-  const handleProjectCreated = () => {
-    loadProjects();
+  const handleProjectCreated = (project: Project) => {
+    setProjects((current) => [project, ...current]);
+    onSelectProject(project);
   };
 
   if (isLoading) {

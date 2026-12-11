@@ -51,7 +51,7 @@ export class APIClientError extends Error {
 /**
  * Handle API errors and throw appropriate exceptions
  */
-async function handleResponse<T>(response: Response): Promise<T> {
+async function handleResponse<T>(response: Response, requiresAuth: boolean): Promise<T> {
   if (response.ok) {
     // Handle 204 No Content
     if (response.status === 204) {
@@ -61,7 +61,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
   }
 
   // Handle 401 Unauthorized - clear token and redirect
-  if (response.status === 401) {
+  if (requiresAuth && response.status === 401) {
     clearToken();
     if (typeof window !== 'undefined') {
       window.location.href = '/auth/login';
@@ -143,7 +143,7 @@ async function apiFetch<T>(
       headers: requestHeaders,
     });
 
-    return handleResponse<T>(response);
+    return handleResponse<T>(response, requiresAuth);
   } catch (error) {
     if (error instanceof APIClientError) {
       throw error;

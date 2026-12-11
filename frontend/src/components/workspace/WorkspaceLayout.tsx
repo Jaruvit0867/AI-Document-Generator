@@ -12,7 +12,7 @@ import { Loading } from '@/components/ui';
 interface WorkspaceLayoutProps {
   project: Project;
   onProjectDeleted: () => void;
-  onProjectUpdated: () => void | Promise<void>;
+  onProjectUpdated: (project: Project) => void;
 }
 
 export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
@@ -20,31 +20,25 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   onProjectDeleted,
   onProjectUpdated,
 }) => {
-  const [currentProject, setCurrentProject] = useState<Project>(project);
   const [documents, setDocuments] = useState<Document[]>([]);
   const [isLoadingDocuments, setIsLoadingDocuments] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [resultsRefreshKey, setResultsRefreshKey] = useState(0);
   const [error, setError] = useState('');
 
-  // Update local project state when prop changes
-  useEffect(() => {
-    setCurrentProject(project);
-  }, [project]);
-
   const loadDocuments = useCallback(async () => {
     setIsLoadingDocuments(true);
     setError('');
 
     try {
-      const data = await api.documents.list(currentProject.id);
+      const data = await api.documents.list(project.id);
       setDocuments(data.documents);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load documents');
     } finally {
       setIsLoadingDocuments(false);
     }
-  }, [currentProject.id]);
+  }, [project.id]);
 
   useEffect(() => {
     loadDocuments();
@@ -59,10 +53,12 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
       const file = convertTextToFile(text, 'requirements.txt');
 
       // Upload file
-      await api.documents.upload(currentProject.id, file);
+      await api.documents.upload(project.id, file);
       await loadDocuments();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload text');
+      return false;
     } finally {
       setIsUploading(false);
     }
@@ -72,14 +68,18 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     setIsUploading(true);
     setError('');
 
+    const failures: string[] = [];
     try {
-      // Upload files one by one
       for (const file of files) {
-        await api.documents.upload(currentProject.id, file);
+        try {
+          await api.documents.upload(project.id, file);
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : 'Upload failed';
+          failures.push(`${file.name}: ${reason}`);
+        }
       }
       await loadDocuments();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to upload files');
+      if (failures.length) setError(failures.join('\n'));
     } finally {
       setIsUploading(false);
     }
@@ -91,7 +91,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     }
 
     try {
-      await api.documents.delete(currentProject.id, documentId);
+      await api.documents.delete(project.id, documentId);
       await loadDocuments();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete document');
@@ -100,25 +100,24 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
 
   const handlePipelineComplete = async () => {
     try {
-      const updatedProject = await api.projects.get(currentProject.id);
-      setCurrentProject(updatedProject);
+      const updatedProject = await api.projects.get(project.id);
       setResultsRefreshKey((key) => key + 1);
-      await onProjectUpdated();
+      onProjectUpdated(updatedProject);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to refresh generated plan');
     }
   };
 
-  const hasExtraction = Boolean(currentProject.extraction_result);
+  const hasExtraction = Boolean(project.extraction_result);
 
   return (
     <div className="flex h-full flex-col">
-      <ProjectHeader project={currentProject} onDeleted={onProjectDeleted} />
+      <ProjectHeader project={project} onDeleted={onProjectDeleted} />
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-7xl p-4 sm:p-6">
           {error && (
-            <div className="mb-6 rounded-lg border border-error/30 bg-error-soft p-4 text-sm text-error">
+            <div role="alert" className="mb-6 whitespace-pre-line rounded-lg border border-error/30 bg-error-soft p-4 text-sm text-error">
               {error}
             </div>
           )}
@@ -157,7 +156,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
             {/* Right Column: Pipeline */}
             <div className="lg:col-span-1">
               <ProcessingPipeline
-                projectId={currentProject.id}
+                projectId={project.id}
                 hasDocuments={documents.length > 0}
                 isExtracted={hasExtraction}
                 onComplete={handlePipelineComplete}
@@ -169,8 +168,8 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
           {hasExtraction && (
             <div className="mt-8">
               <ResultsPanel
-                key={currentProject.id}
-                project={currentProject}
+                key={project.id}
+                project={project}
                 refreshKey={resultsRefreshKey}
               />
             </div>
