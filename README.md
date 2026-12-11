@@ -11,19 +11,18 @@ Vision Draft is an AI-powered requirement-to-development planning workspace. Upl
 
 This full-stack application combines a polished Next.js frontend with a FastAPI backend to streamline requirement analysis and proposal generation. It is built for the IBM Hackathon 2026 as a hackathon-ready MVP with a strong demo flow.
 
-## Source And Deployment
+## Production
 
-- Frontend source code: this repository, mainly [`frontend/`](frontend)
-- Frontend documentation: [`frontend/README.md`](frontend/README.md)
-- Backend hosted API: [`https://backend-hackaton-v2.vercel.app`](https://backend-hackaton-v2.vercel.app)
-- Backend API docs: [`https://backend-hackaton-v2.vercel.app/docs`](https://backend-hackaton-v2.vercel.app/docs)
-- Backend source code: [`https://gitlab.com/jason11123/backend-hackaton-v2`](https://gitlab.com/jason11123/backend-hackaton-v2)
+| Service | Source | Live endpoint |
+| --- | --- | --- |
+| Next.js frontend | [frontend/](frontend/) | [Open Vision Draft](https://ai-document-generator-alpha.vercel.app) |
+| FastAPI backend | [backend/](backend/) | [API](https://ai-document-generator-backend.vercel.app) · [Interactive API docs](https://ai-document-generator-backend.vercel.app/docs) |
 
-Note: the local [`backend/`](backend) folder is useful as a reference copy, but the canonical backend source is maintained in the GitLab repository above.
+Both Vercel projects deploy from `main` in this repository. The backend stores project data in Neon Free PostgreSQL and calls OpenRouter for extraction, chat, and embeddings. Merge a pull request into `main`, then check that the production domain serves the merge commit. See the [deployment guide](DEPLOYMENT.md).
 
 ### Key Capabilities
 
-- **Intelligent Document Processing**: Upload requirements in various formats (TXT, MD, PDF, DOCX)
+- **Intelligent Document Processing**: Upload requirements in various formats (TXT, PDF, DOCX)
 - **AI-Powered Extraction**: Automatically extract and structure project requirements
 - **Proposal Generation**: Generate comprehensive technical proposals with timelines, architecture, and scope
 - **Interactive Diagrams**: Auto-generate Mermaid diagrams for system architecture, user flows, and data models
@@ -32,42 +31,9 @@ Note: the local [`backend/`](backend) folder is useful as a reference copy, but 
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         Frontend                             │
-│  Next.js 16 + React 19 + TypeScript + TailwindCSS          │
-│  Framer Motion + Mermaid + PDF/Word export tooling          │
-│  - Authentication UI                                         │
-│  - Project Management Dashboard                             │
-│  - Document Upload Interface                                │
-│  - Diagram Viewer (Mermaid.js)                              │
-│  - Proposal Viewer                                           │
-│  - RAG Chat Interface                                        │
-└─────────────────┬───────────────────────────────────────────┘
-                  │
-                  │ REST API (JWT Auth)
-                  │
-┌─────────────────▼───────────────────────────────────────────┐
-│                         Backend                              │
-│  FastAPI + Python + PostgreSQL + pgvector                   │
-│  - User Authentication (JWT)                                 │
-│  - Project & Document Management                             │
-│  - Azure OpenAI / OpenAI-compatible integration             │
-│  - Vector Embeddings (RAG)                                   │
-│  - AI Extraction Service                                     │
-│  - Diagram Generation Service                                │
-│  - Chat Service with Context                                 │
-└─────────────────┬───────────────────────────────────────────┘
-                  │
-                  │ OpenAI-compatible API
-                  │
-┌─────────────────▼───────────────────────────────────────────┐
-│                      AI Provider                             │
-│  Azure OpenAI / OpenAI-compatible API                       │
-│  - LLM extraction, proposal generation, chat                │
-│  - text-embedding-3-small for vectors                       │
-└─────────────────────────────────────────────────────────────┘
-```
+The browser sends uploaded files and authenticated requests to FastAPI. Pasted text is converted to a TXT file before upload. FastAPI stores document text, extraction results, diagrams, and chat history in Neon PostgreSQL.
+
+For **Generate Plan**, the backend splits document text into chunks, calls OpenRouter to embed them, then extracts structured requirements and builds Mermaid diagrams. The frontend displays the resulting proposal. For **Chat**, the backend uses pgvector to find relevant document excerpts and sends them to the chat model with the question.
 
 ## Features
 
@@ -125,123 +91,36 @@ Automatically generated sections:
 
 ## Quick Start
 
-### Prerequisites
+Open the [production dashboard](https://ai-document-generator-alpha.vercel.app/dashboard) to use the deployed app. To run the frontend locally against the hosted API, use Node.js 20.9 or later. From the repository root, set this value in `frontend/.env.local` before starting Next.js. The API client has a legacy fallback URL, so set the variable explicitly.
 
-- **Backend**:
-  - Use the hosted API for the fastest demo setup
-  - For backend development, use the backend source repo linked above
-
-- **Frontend**:
-  - Node.js 18+
-  - npm, yarn, pnpm, or bun
-
-### 1. Clone Repository
-
-```bash
-git clone <repository-url>
-cd ibm_hackathon
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=https://ai-document-generator-backend.vercel.app
 ```
-
-### 2. Choose Backend API
-
-For the current MVP demo, point the frontend to the hosted backend:
-
-```env
-NEXT_PUBLIC_API_BASE_URL=https://backend-hackaton-v2.vercel.app
-```
-
-Backend source code is maintained here:
-
-[`https://gitlab.com/jason11123/backend-hackaton-v2`](https://gitlab.com/jason11123/backend-hackaton-v2)
-
-If you run a local backend, set:
-
-```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-```
-
-### 3. Setup Frontend
 
 ```bash
 cd frontend
-
-# Install dependencies
-npm install
-
-# Configure environment for hosted backend
-echo "NEXT_PUBLIC_API_BASE_URL=https://backend-hackaton-v2.vercel.app" > .env.local
-
-# Run development server
+npm ci
 npm run dev
 ```
 
-Frontend will be available at `http://localhost:3000`
+Open [localhost:3000](http://localhost:3000). To run the backend locally as well, follow the [backend settings](DEPLOYMENT.md#backend-settings), start FastAPI from `backend/`, and set the frontend URL to `http://localhost:8000` before restarting Next.js. Requests to the hosted API use the production database and the team's OpenRouter credits.
 
-See [frontend/README.md](frontend/README.md) for detailed setup instructions.
+## Demo Workflow
 
-## Documentation
-
-- **[Frontend Documentation](frontend/README.md)** - UI components, features, and troubleshooting
-- **[Backend Source Code](https://gitlab.com/jason11123/backend-hackaton-v2)** - Canonical backend repository
-- **[Hosted Backend API Docs](https://backend-hackaton-v2.vercel.app/docs)** - Live FastAPI docs
-- **[Local API Documentation](frontend/API_DOCUMENTATION.md)** - API reference used by the frontend
-- **[Deployment Guide](DEPLOYMENT.md)** - Production deployment instructions
-
-## 🎮 Demo Workflow
-
-### 1. Register & Login
-```
-1. Navigate to http://localhost:3000
-2. Click "Sign Up" and create an account
-3. Login with your credentials
-```
-
-### 2. Create Project
-```
-1. Click "New Project" on dashboard
-2. Enter project name and description
-3. Click "Create Project"
-```
-
-### 3. Upload Documents
-```
-1. Open your project
-2. Paste text or drag-and-drop files
-3. Supported formats: TXT, MD, PDF, DOCX
-4. Click "Upload Documents"
-```
-
-### 4. Process Documents
-```
-1. Click "Process Embeddings" (generates vectors)
-2. Click "Extract Requirements" (30-60 seconds)
-3. Wait for extraction to complete
-```
-
-### 5. Generate Outputs
-```
-1. Click "Generate Diagrams" (creates 4 diagram types)
-2. Click "Generate Proposal" (creates full proposal)
-3. View results in tabs: Diagrams, Proposal, Chat
-```
-
-### 6. Interact with Results
-```
-- Switch between diagram types
-- Zoom and export diagrams
-- Read and export proposal
-- Chat with your documents
-```
+1. Register or sign in, select **New**, create a project, and open it.
+2. Choose **Upload Files** for a TXT, PDF, or DOCX file, or use **Paste Text** and select **Upload as Document**.
+3. Select **Generate Plan**. When it finishes, open **Proposal** to read the extracted requirements and **Diagrams** to inspect the four generated diagrams.
+4. Open **Chat** and ask about a detail from the uploaded document.
 
 ## 🛠 Tech Stack
 
 ### Backend
-- **Framework**: FastAPI 0.115+
-- **Language**: Python 3.9+
-- **Database**: PostgreSQL 14+ with pgvector
-- **AI**: Azure OpenAI / OpenAI-compatible providers
+- **Framework**: FastAPI (see [pinned dependencies](backend/requirements.txt))
+- **Language**: Python
+- **Database**: Neon PostgreSQL 17 with pgvector
+- **AI**: OpenRouter
 - **Authentication**: JWT (python-jose)
-- **ORM**: psycopg2 (direct SQL)
+- **ORM**: SQLAlchemy with the psycopg2 driver
 
 ### Frontend
 - **Framework**: Next.js 16 (App Router)
@@ -254,51 +133,19 @@ See [frontend/README.md](frontend/README.md) for detailed setup instructions.
 - **Export**: html2canvas, jsPDF, docx, file-saver
 - **Date Handling**: date-fns 4.1
 
-## 🔧 Configuration
+## Configuration and Deployment
 
-### Backend Environment Variables
+| Backend setting | Production value or source |
+| --- | --- |
+| `DATABASE_URL` | Pooled TLS connection string for the Neon database `doc_generator_db` |
+| `SECRET_KEY` | Persistent JWT signing secret |
+| `OPENAI_API_KEY` | Team's OpenRouter API key |
+| `OPENAI_BASE_URL` | `https://openrouter.ai/api/v1` |
+| `OPENAI_MODEL` | `openai/gpt-6-luna` for extraction and chat |
+| `OPENAI_EMBEDDING_MODEL` | `openai/text-embedding-3-small` for the database's 1536-dimensional vectors |
+| `DEBUG` | `false` |
 
-```env
-# Database
-DATABASE_URL=postgresql://user:password@localhost:5432/doc_generator_db
-
-# Security
-SECRET_KEY=your-secret-key-here
-
-# AI Provider (Azure OpenAI / OpenAI-compatible)
-OPENAI_API_KEY=your-api-key
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-```
-
-### Frontend Environment Variables
-
-```env
-# API Configuration
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
-```
-
-For production:
-```env
-NEXT_PUBLIC_API_BASE_URL=https://backend-hackaton-v2.vercel.app
-```
-
-## Deployment
-
-### Backend (Deployed)
-- **URL**: `https://backend-hackaton-v2.vercel.app`
-- **Source Code**: [backend-hackaton-v2 on GitLab](https://gitlab.com/jason11123/backend-hackaton-v2)
-- **API Docs**: [https://backend-hackaton-v2.vercel.app/docs](https://backend-hackaton-v2.vercel.app/docs)
-- **Platform**: Vercel
-- **Database**: PostgreSQL with pgvector
-
-### Frontend
-- **Platform**: Vercel (recommended)
-- **Build Command**: `npm run build`
-- **Output Directory**: `.next`
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
+Store credentials in the backend Vercel project's environment settings, or in the ignored `backend/.env` for local development. Only the API base URL belongs in the frontend. The [deployment guide](DEPLOYMENT.md) covers database initialization, the Production and Preview settings, and how to verify a release from `main`.
 
 ## 🐛 Troubleshooting
 
@@ -308,7 +155,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 - Verify PostgreSQL is running
 - Check database connection string in `.env`
 - Ensure pgvector extension is installed
-- Run schema.sql to create tables
+- For a new, empty database, follow the [one-time schema setup](DEPLOYMENT.md#neon-database). The schema script drops existing application tables.
 
 **Frontend can't connect to backend**
 - Verify `NEXT_PUBLIC_API_BASE_URL` in `.env.local`
@@ -317,7 +164,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 
 **Extraction takes too long**
 - Normal extraction time: 30-60 seconds
-- Check OpenAI API key is valid
+- Check the OpenRouter key, credits, and model IDs
 - Verify model supports JSON mode
 - Check backend logs for errors
 
@@ -405,7 +252,7 @@ MIT License - See LICENSE file for details
 ## 🙏 Acknowledgments
 
 - Built for IBM Hackathon 2026
-- Powered by Azure OpenAI / OpenAI-compatible generation and embeddings
+- Powered by OpenRouter for generation and embeddings, and Neon for document storage and retrieval
 - UI components inspired by modern design systems
 - Mermaid.js for diagram rendering
 
@@ -420,8 +267,8 @@ For issues and questions:
 
 ## 🔗 Quick Links
 
-- [Backend Source Code](https://gitlab.com/jason11123/backend-hackaton-v2)
-- [Hosted Backend API Docs](https://backend-hackaton-v2.vercel.app/docs)
+- [Backend Source Code](backend/)
+- [Hosted Backend API Docs](https://ai-document-generator-backend.vercel.app/docs)
 - [Frontend README](frontend/README.md)
 - [Frontend API Documentation](frontend/API_DOCUMENTATION.md)
 - [Deployment Guide](DEPLOYMENT.md)
